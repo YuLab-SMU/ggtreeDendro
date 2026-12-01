@@ -2,7 +2,7 @@ citHeader("To cite ggtreeDendro in publications use:")
 
 citEntry(
     entry  = "book",
-    title = "Data Integration, Manipulation and Visualization of Phylogenetic Treess",
+    title = "Data Integration, Manipulation and Visualization of Phylogenetic Trees",
     author = person("Guangchuang", "Yu"),
 	publisher = "Chapman and Hall/{CRC}",
     year = "2022",

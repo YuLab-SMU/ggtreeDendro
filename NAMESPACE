@@ -22,27 +22,35 @@ export(geom_line_cutree)
 export(geom_rect_subtree)
 export(scale_color_subtree)
 export(scale_colour_subtree)
-importFrom(ggplot2,aes_)
-importFrom(ggplot2,autoplot)
-importFrom(ggplot2,geom_vline)
-importFrom(ggplot2,ggplot_add)
-importFrom(ggplot2,margin)
-importFrom(ggplot2,scale_color_manual)
-importFrom(ggplot2,theme)
-importFrom(ggtree,geom_hilight)
-importFrom(ggtree,geom_nodelab)
-importFrom(ggtree,geom_tiplab)
-importFrom(ggtree,ggtree)
-importFrom(ggtree,groupOTU)
-importFrom(ggtree,theme_dendrogram)
-importFrom(ggtree,theme_tree2)
-importFrom(stats,as.hclust)
-importFrom(stats,cutree)
-importFrom(tidytree,MRCA)
-importFrom(tidytree,as.phylo)
-importFrom(tidytree,as.treedata)
-importFrom(tidytree,as_tibble)
-importFrom(tidytree,offspring)
-importFrom(tidytree,rootnode)
+importFrom(ggplot2,
+  .data,
+  aes,
+  autoplot,
+  geom_vline,
+  ggplot_add,
+  margin,
+  scale_color_manual,
+  theme
+)
+importFrom(ggtree,
+  geom_hilight,
+  geom_nodelab,
+  geom_tiplab,
+  ggtree,
+  groupOTU,
+  theme_dendrogram,
+  theme_tree2
+)
+importFrom(stats,
+  as.hclust,
+  cutree
+)
+importFrom(tidytree,
+  MRCA,
+  as.phylo,
+  as.treedata,
+  as_tibble,
+  offspring,
+  rootnode
+)
 importFrom(utils,modifyList)
-importFrom(utils,packageDescription)

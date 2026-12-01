@@ -32,9 +32,10 @@ hc_cluster <- function(hc, group) {
 ##' @importFrom ggplot2 ggplot_add
 ##' @method ggplot_add line_cutree
 ##' @importFrom ggplot2 geom_vline
+##' @importFrom stats cutree
 ##' @importFrom tidytree as.phylo
 ##' @export
-ggplot_add.line_cutree <- function(object, plot, object_name) {
+ggplot_add.line_cutree <- function(object, plot, ...) {
     hc <- as.hclust(as.phylo(plot$data))    
 
     group <- hc_cluster(hc, object$group)
@@ -47,10 +48,11 @@ ggplot_add.line_cutree <- function(object, plot, object_name) {
 
     n <- length(hc$order)
     k <- length(unique(group))
+    if (k >= n) return(plot)
     height <- hc$height[n-k]/2
     params$xintercept <- (height + offset) * -1
     
     ly <- do.call(geom_vline, params)
-    ggplot_add(ly, plot, object_name)
+    ggplot_add(ly, plot, ...)
 }
 

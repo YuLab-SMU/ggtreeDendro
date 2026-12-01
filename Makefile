@@ -5,20 +5,13 @@ BIOCVER := RELEASE_3_24
 
 all: rd check clean
 
-alldocs: rd readme
+alldocs: rd
 
 rd:
 	Rscript -e 'library(methods); devtools::document()'
 
-readme:
-	Rscript -e 'rmarkdown::render("README.Rmd")'
-
 codemetar:
 	Rscript -e 'codemetar::write_codemeta()'
-
-sticker:
-	Rscript -e 'source("treeio_sticker.R")';
-	rm Rplots.pdf
 
 build:
 	#cd ..;\
@@ -62,15 +55,6 @@ gpcheck:
 clean:
 	cd ..;\
 	$(RM) -r $(PKGNAME).Rcheck/
-
-vignettes:
-	Rscript -e 'rmarkdown::render("gh-pages/index.Rmd")'
-
-publish:
-	cd gh-pages;\
-	git add . ;\
-	git commit -m 'update docs';\
-	git push -u origin gh-pages
 
 gitmaintain:
 	git gc --auto;\

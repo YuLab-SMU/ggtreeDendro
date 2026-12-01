@@ -78,6 +78,9 @@ p-values, default is FALSE. (only for pvclust object)}
 
 \item{alpha}{numeric the threshold value for p-values, default is 0.95 (only
 for pvclust object).}
+
+\item{hctype}{one of "rows" or "cols", which dendrogram to plot (only for
+genoMatriXeR object)}
 }
 \value{
 ggtree object

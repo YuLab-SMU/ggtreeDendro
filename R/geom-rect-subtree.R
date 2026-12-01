@@ -27,13 +27,15 @@ geom_rect_subtree <- function(group=NULL, color = "red", ...) {
 ##' @importFrom utils modifyList
 ##' @importFrom tidytree MRCA
 ##' @export
-ggplot_add.rect_subtree <- function(object, plot, object_name) {
-    set_subtree_rec()
-    on.exit(unset_subtree_rec())
+ggplot_add.rect_subtree <- function(object, plot, ...) {
+    old <- set_subtree_rec()
+    on.exit(options(old), add = TRUE)
 
     if (is.null(object$node)) {
         hc <- as.hclust(as.phylo(plot$data))
         group <- hc_cluster(hc, object$group)
+        if (is.null(names(group)))
+            stop("'group' must be a named vector (e.g. cutree() output)", call. = FALSE)
         object$node <- sapply(split(names(group), group), 
             FUN = function(ii) MRCA(as.phylo(plot$data), ii)
         )
@@ -44,16 +46,10 @@ ggplot_add.rect_subtree <- function(object, plot, object_name) {
     default_params <- list(fill = NA, to.bottom = TRUE)
     params <- modifyList(default_params, params)
     ly <- do.call(geom_hilight, params)
-    ggplot_add(ly, plot, object_name)
+    ggplot_add(ly, plot, ...)
 }
 
 set_subtree_rec <- function() {
-  options(clade_width_extend = 0.35)
-  options(clade_align = TRUE)
-}
-
-unset_subtree_rec <- function() {
-  options(clade_width_extend = 0.5)
-  options(clade_align = FALSE)
+  options(clade_width_extend = 0.35, clade_align = TRUE)
 }
 

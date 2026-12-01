@@ -1,6 +1,6 @@
 Package: ggtreeDendro
 Title: Drawing 'dendrogram' using 'ggtree'
-Version: 1.17.0
+Version: 1.17.1
 Authors@R: c(
        person("Guangchuang", "Yu",     email = "guangchuangyu@gmail.com", role = c("aut", "cre", "cph"), 
             comment = c(ORCID = "0000-0002-6485-8781")),
@@ -19,6 +19,7 @@ Imports:
 Suggests:
     aplot,
     cluster,
+    ggdendro,
     knitr,
     MASS,
     mdendro,
@@ -34,5 +35,5 @@ ByteCompile: true
 Encoding: UTF-8
 biocViews: Clustering, Classification, DecisionTree, Phylogenetics, Visualization
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.0
 Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1

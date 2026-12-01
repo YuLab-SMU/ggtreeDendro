@@ -23,26 +23,24 @@ scale_color_subtree <- function(group) {
 
 ##' @rdname scale-color-subtree
 ##' @importFrom stats as.hclust
-##' @importFrom stats cutree
 ##' @importFrom ggtree groupOTU
 ##' @export
 scale_colour_subtree <- scale_color_subtree
 
 scale_color_subtree_ <- function(p, group) {
-
-    if (is.numeric(group) && length(group) == 1) {
-        group <- cutree(as.hclust(as.phylo(p$data)), group)
-    } 
+    group <- hc_cluster(as.hclust(as.phylo(p$data)), group)
+    if (is.null(names(group)))
+        stop("'group' must be a named vector (e.g. cutree() output)", call. = FALSE)
 
     g <- split(names(group), group)
     groupOTU(p, g, group_name = 'subtree') +
-        aes_(color = ~subtree)
+        aes(color = .data$subtree)
 }
 
 
 ##' @method ggplot_add color_subtree
 ##' @export
-ggplot_add.color_subtree <- function(object, plot, object_name) {
+ggplot_add.color_subtree <- function(object, plot, ...) {
     scale_color_subtree_(plot, object)
 }
 

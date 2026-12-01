@@ -13,14 +13,16 @@ ggplot2::autoplot
 ##' @param layout layout for plotting the tree
 ##' @param ladderize logical whether ladderize the tree (default FALSE)
 ##' @param hang numeric The fraction of the tree plot height by which labels
-##' should hang below the rest of the plot. A negative value will cause the 
+##' should hang below the rest of the plot. A negative value will cause the
 ##' labels to hang down from 0.
-##' @param label_edge logical whether display the label of edge (only for 
-##' pvclust object), default is FALSE. 
-##' @param pvrect logical whether display the clusters with relatively high/low 
+##' @param label_edge logical whether display the label of edge (only for
+##' pvclust object), default is FALSE.
+##' @param pvrect logical whether display the clusters with relatively high/low
 ##' p-values, default is FALSE. (only for pvclust object)
-##' @param alpha numeric the threshold value for p-values, default is 0.95 (only 
+##' @param alpha numeric the threshold value for p-values, default is 0.95 (only
 ##' for pvclust object).
+##' @param hctype one of "rows" or "cols", which dendrogram to plot (only for
+##' genoMatriXeR object)
 ##' @param ... additional paramters that passed to ggtree
 ##' @return ggtree object
 ##' @importFrom ggtree ggtree
@@ -29,15 +31,17 @@ ggplot2::autoplot
 ##' @importFrom ggtree theme_tree2
 ##' @importFrom ggplot2 theme
 ##' @importFrom ggplot2 margin
+##' @importFrom ggplot2 aes
+##' @importFrom ggplot2 .data
 ##' @method autoplot hclust
 ##' @export
-##' @examples 
+##' @examples
 ##' d <- dist(USArrests)
 ##' hc <- hclust(d, "ave")
 ##' autoplot(hc) + geom_tiplab()
 autoplot.hclust <- function(object, layout = "dendrogram", ladderize = FALSE, hang = 0.1, ...) {
-    p <- ggtree(object, ladderize = ladderize, layout=layout, hang = hang, ...) 
-    #geom_tiplab() + 
+    p <- ggtree(object, ladderize = ladderize, layout=layout, hang = hang, ...)
+    #geom_tiplab() +
 
     if (is.function(layout)) {
         thm <- NULL
@@ -49,7 +53,7 @@ autoplot.hclust <- function(object, layout = "dendrogram", ladderize = FALSE, ha
     } else {
         thm <- theme_tree2(plot.margin=margin(t=6, r=80, b=6, l=6, unit='pt'))
     }
-     
+
     p + thm
 }
 
@@ -96,66 +100,67 @@ autoplot.bclust <- function(object, ...) {
 ##' @method autoplot hdbscan
 ##' @export
 autoplot.hdbscan <- function(object, ...) {
-    autoplot.hclust(object@hc, ...)
+    autoplot.hclust(object$hc, ...)
 }
-
 
 ##' @rdname autoplot
 ##' @method autoplot hkmeans
 ##' @export
 autoplot.hkmeans <- function(object, ...) {
-    autoplot.hclust(object@hclust, ...)
+    autoplot.hclust(object$hclust, ...)
 }
 
 ##' @rdname autoplot
 ##' @method autoplot dendro
+##' @importFrom tidytree as.phylo
 ##' @export
 autoplot.dendro <- function(object, ...) {
-    autoplot.hclust(object, ...)
+    autoplot.hclust(as.phylo(object), ...)
 }
 
 ##' @rdname autoplot
 ##' @method autoplot pvclust
 ##' @importFrom ggtree geom_nodelab
 ##' @importFrom ggtree geom_hilight
-##' @importFrom ggplot2 aes_
 ##' @importFrom ggplot2 scale_color_manual
 ##' @importFrom tidytree as.treedata
 ##' @importFrom tidytree as_tibble
 ##' @importFrom tidytree rootnode as.phylo
 ##' @importFrom tidytree offspring
 ##' @export
-autoplot.pvclust <- function(object, layout = "dendrogram", ladderize = FALSE, 
+autoplot.pvclust <- function(object, layout = "dendrogram", ladderize = FALSE,
                             label_edge = FALSE, pvrect = FALSE, alpha = 0.95, hang = 0.1, ...) {
 
     x <-  as.treedata(object, hang = hang)
-                            
+
     p <- autoplot.hclust(x, layout=layout, ladderize=ladderize, ...) +
-        geom_nodelab(aes_(label=~au, color="au"), angle=0, vjust=-.5, hjust=1.3) +
-        geom_nodelab(aes_(label=~bp, color="bp"), angle=0, vjust=-.5, hjust=-.2) +
+        geom_nodelab(aes(label = .data$au, color = "au"), angle=0, vjust=-.5, hjust=1.3) +
+        geom_nodelab(aes(label = .data$bp, color = "bp"), angle=0, vjust=-.5, hjust=-.2) +
         scale_color_manual(values=c("au"="#97c497", "bp" = "#e06663"), name = 'p-values')
-  
+
     if (label_edge) {
-        p <- p + geom_nodelab(aes_(label=~sub("_edge", "", label)), 
+        p <- p + geom_nodelab(aes(label = sub("_edge", "", .data$label)),
                         color="grey50", hjust=0.5, angle=0, vjust=1.2, size=3.5)
 
     }
 
     if (pvrect) {
         d <- as_tibble(x)
-        
+
         n <- d$node[d$au > alpha * 100]
         n <- n[!is.na(n)]
         n <- n[n != rootnode(as.phylo(x))]
 
-        os <- offspring(x, n)
-        xx <- do.call('rbind', lapply(os, function(i) n %in% i))
-        n <- n[!apply(xx, 2, any)]
+        if (length(n)) {
+            os <- offspring(x, n)
+            xx <- do.call('rbind', lapply(os, function(i) n %in% i))
+            n <- n[!apply(xx, 2, any)]
 
-        options(clade_align = FALSE)
-        on.exit(options(clade_align = TRUE))
-        p <- p + geom_hilight(node = n, fill=NA, colour='red', 
-                            to.bottom=TRUE, extendto=-.2) 
+            old <- options(clade_align = FALSE)
+            on.exit(options(old), add = TRUE)
+            p <- p + geom_hilight(node = n, fill=NA, colour='red',
+                                to.bottom=TRUE, extendto=-.2)
+        }
     }
 
     return(p)
@@ -163,14 +168,13 @@ autoplot.pvclust <- function(object, layout = "dendrogram", ladderize = FALSE,
 
 ##' @rdname autoplot
 ##' @method autoplot ClusterExperiment
-##' @importFrom ggplot2 aes_
 ##' @export
 autoplot.ClusterExperiment <- function(object, layout = 'rectangular', ...) {
     x <- as.treedata(object@dendro_clusters)
     p <- ggtree(x, layout = layout)
     if(any(!is.na(x@data$ClusterIdMerge))) {
-        p <- p + geom_hilight(mapping=aes_(subset=~!is.na(ClusterIdMerge), 
-                                    fill=~ClusterIdMerge))
+        p <- p + geom_hilight(mapping=aes(subset=!is.na(.data$ClusterIdMerge),
+                                    fill=.data$ClusterIdMerge))
     }
 
     return(p)
@@ -197,5 +201,4 @@ autoplot.genoMatriXeR <- function(object, hctype = "rows", ...) {
 autoplot.multiLocalZScore <- function(object, ...) {
     autoplot.hclust(object@matrix[["FitRow"]], ...)
 }
-
 

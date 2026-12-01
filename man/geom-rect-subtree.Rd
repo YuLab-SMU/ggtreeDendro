@@ -25,5 +25,5 @@ hc <- hclust(d, "ave")
 autoplot(hc) + geom_rect_subtree(4)
 }
 \seealso{
-\link[ggtree:geom-hilight]{geom_hilight};
+\link[ggtree:geom_hilight]{geom_hilight};
 }

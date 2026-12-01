@@ -1,4 +1,3 @@
-Makefile
 ^Makefile$
 ^README\.md$
 ^README\.Rmd$
@@ -6,4 +5,4 @@ Makefile
 ^\.Rproj\.user$
 ^\.Rproj$
 ^R/wgcna\.R$
-Examples.R
+^Examples\.R$

@@ -1,3 +1,11 @@
+# ggtreeDendro 1.17.1
+
++ fix `autoplot()` methods for `hdbscan`, `hkmeans` and `dendro` objects that failed with `@` or coercion errors (2026-12-01, Tue)
++ skip `geom_line_cutree()` when a cut produces one group per leaf (2026-12-01, Tue)
++ fix `geom_rect_subtree()` and `autoplot.pvclust()` overwriting global options; handle empty `pvrect` results (2026-12-01, Tue)
++ replace deprecated `aes_()` and fix `R CMD check` warnings for S3 method signatures and undocumented `hctype` (2026-12-01, Tue)
++ add tests for `autoplot` methods and geom layers (2026-12-01, Tue)
+
 # ggtreeDendro 1.16.0
 
 + Bioconductor RELEASE_3_24 (2026-11-25, Wed)
