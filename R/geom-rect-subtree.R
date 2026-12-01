@@ -32,12 +32,13 @@ ggplot_add.rect_subtree <- function(object, plot, ...) {
     on.exit(options(old), add = TRUE)
 
     if (is.null(object$node)) {
-        hc <- as.hclust(as.phylo(plot$data))
+        phy <- as.phylo(plot)
+        hc <- as.hclust(phy)
         group <- hc_cluster(hc, object$group)
         if (is.null(names(group)))
             stop("'group' must be a named vector (e.g. cutree() output)", call. = FALSE)
-        object$node <- sapply(split(names(group), group), 
-            FUN = function(ii) MRCA(as.phylo(plot$data), ii)
+        object$node <- sapply(split(names(group), group),
+            FUN = function(ii) MRCA(phy, ii)
         )
     }
 

@@ -28,7 +28,7 @@ scale_color_subtree <- function(group) {
 scale_colour_subtree <- scale_color_subtree
 
 scale_color_subtree_ <- function(p, group) {
-    group <- hc_cluster(as.hclust(as.phylo(p$data)), group)
+    group <- hc_cluster(as.hclust(as.phylo(p)), group)
     if (is.null(names(group)))
         stop("'group' must be a named vector (e.g. cutree() output)", call. = FALSE)
 

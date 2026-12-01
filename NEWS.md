@@ -1,5 +1,6 @@
 # ggtreeDendro 1.17.1
 
++ geom layers use `as.phylo(plot)` instead of `as.phylo(plot$data)` and drop the `/2` height compensation, now that treeio translates hclust branch lengths (2026-12-01, Tue)
 + fix `autoplot()` methods for `hdbscan`, `hkmeans` and `dendro` objects that failed with `@` or coercion errors (2026-12-01, Tue)
 + skip `geom_line_cutree()` when a cut produces one group per leaf (2026-12-01, Tue)
 + fix `geom_rect_subtree()` and `autoplot.pvclust()` overwriting global options; handle empty `pvrect` results (2026-12-01, Tue)
