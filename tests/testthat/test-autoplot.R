@@ -85,7 +85,7 @@ test_that('autoplot supports rpart classification trees', {
     expect_true(any(grepl('<|>=|>', p$data$label[!p$data$isTip])))
     expect_true(all(grepl('n=', p$data$label[p$data$isTip])))
     lab_layers <- vapply(p$layers, function(x) class(x$geom)[1], character(1))
-    expect_gte(sum(grepl('TextGGtree', lab_layers)), 2)
+    expect_gte(sum(grepl('GGtree', lab_layers)), 2)
     expect_silent(ggplot2::ggplot_build(p))
 })
 
@@ -112,7 +112,7 @@ test_that('autoplot supports partykit constparty trees', {
     expect_true(any(grepl('<=|>|[|]', p$data$label[!p$data$isTip])))
     expect_true(all(grepl('n=', p$data$label[p$data$isTip])))
     lab_layers <- vapply(p$layers, function(x) class(x$geom)[1], character(1))
-    expect_gte(sum(grepl('TextGGtree', lab_layers)), 2)
+    expect_gte(sum(grepl('GGtree', lab_layers)), 2)
     expect_silent(ggplot2::ggplot_build(p))
 })
 

@@ -41,7 +41,8 @@ importFrom(ggtree,
   ggtree,
   groupOTU,
   theme_dendrogram,
-  theme_tree2
+  theme_tree2,
+  xlim_tree
 )
 importFrom(stats,
   as.hclust,

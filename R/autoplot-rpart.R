@@ -1,13 +1,20 @@
 #' Add default labels for a decision tree plot
 #'
+#' @importFrom ggtree xlim_tree
 #' @noRd
 .add_decision_tree_labels <- function(p) {
     p +
         ggtree::geom_nodelab(
             ggplot2::aes(label = .data$label, subset = !.data$isTip),
-            hjust = -0.05
+            hjust = 0,
+            nudge_x = 0.02,
+            nudge_y = 0.2,
+            size = 3
         ) +
-        ggtree::geom_tiplab()
+        ggtree::geom_tiplab(align = TRUE, linetype = NA, offset = 0.08) +
+        ggtree::xlim_tree(0.5) +
+        ggplot2::coord_cartesian(clip = "off") +
+        ggplot2::theme(plot.margin = ggplot2::margin(6, 80, 6, 6, unit = "pt"))
 }
 
 #' Convert an rpart fit to a phylo tree

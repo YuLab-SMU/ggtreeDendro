@@ -1,3 +1,6 @@
+# ggtreeDendro 1.17.1.006
++ improve the default decision-tree layout: internal split rules get better placement, tip labels get extra right margin, and the default tree is no longer clipped at the tips (2026-12-03, Thu)
+
 # ggtreeDendro 1.17.1.005
 + unify decision-tree split labels as `var: branch1 | branch2`, expand factor/multiway splits with real level names, and fix rpart labels to describe each internal node's own split rather than its incoming edge (2026-12-03, Thu)
 + make `autoplot.rpart()` and `autoplot.party()` display decision-tree labels by default: split rules on internal nodes and prediction/sample-count labels on tips (2026-12-03, Thu)
