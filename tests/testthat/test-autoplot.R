@@ -79,11 +79,14 @@ test_that('autoplot supports rpart classification trees', {
                         control = rpart::rpart.control(cp = 0.2))
     p <- autoplot(fit)
     expect_s3_class(p, 'ggtree')
-    expect_true(all(c('rpart_node', 'split', 'prediction', 'n', 'deviance') %in%
+    expect_true(all(c('rpart_node', 'split', 'split_label', 'prediction', 'n', 'deviance') %in%
                     names(p$data)))
     expect_true(any(p$data$split != '<leaf>'))
+    expect_true(any(grepl('<|>=|>', p$data$label[!p$data$isTip])))
     expect_true(all(grepl('n=', p$data$label[p$data$isTip])))
-    expect_silent(ggplot2::ggplot_build(p + ggtree::geom_tiplab()))
+    lab_layers <- vapply(p$layers, function(x) class(x$geom)[1], character(1))
+    expect_gte(sum(grepl('TextGGtree', lab_layers)), 2)
+    expect_silent(ggplot2::ggplot_build(p))
 })
 
 test_that('autoplot supports an rpart regression tree', {
@@ -97,4 +100,67 @@ test_that('autoplot supports an rpart regression tree', {
     stump <- rpart::rpart(mpg ~ wt, data = mtcars,
                           control = rpart::rpart.control(cp = 1))
     expect_error(autoplot(stump), 'no splits')
+})
+
+test_that('autoplot supports partykit constparty trees', {
+    skip_if_not_installed('partykit')
+    fit <- partykit::ctree(Species ~ ., data = iris)
+    p <- autoplot(fit)
+    expect_s3_class(p, 'ggtree')
+    expect_true(all(c('party_node', 'split', 'split_label', 'prediction', 'n') %in% names(p$data)))
+    expect_true(any(p$data$split != '<leaf>'))
+    expect_true(any(grepl('<=|>|[|]', p$data$label[!p$data$isTip])))
+    expect_true(all(grepl('n=', p$data$label[p$data$isTip])))
+    lab_layers <- vapply(p$layers, function(x) class(x$geom)[1], character(1))
+    expect_gte(sum(grepl('TextGGtree', lab_layers)), 2)
+    expect_silent(ggplot2::ggplot_build(p))
+})
+
+test_that('autoplot supports partykit modelparty trees', {
+    skip_if_not_installed('partykit')
+    fit <- partykit::glmtree(am ~ wt + hp, data = mtcars, family = binomial)
+    p <- autoplot(fit)
+    expect_s3_class(p, 'ggtree')
+    expect_true(is.numeric(p$data$prediction))
+
+    stump <- partykit::ctree(Species ~ 1, data = iris)
+    expect_error(autoplot(stump), 'no splits')
+})
+
+test_that('decision-tree split labels are unified and factor-aware', {
+    skip_if_not_installed('rpart')
+    skip_if_not_installed('partykit')
+    internal <- function(p) p$data$label[!p$data$isTip]
+    rule <- '^[^:]+: .+ [|] .+$'
+
+    fr <- rpart::rpart(Species ~ ., data = iris,
+                       control = rpart::rpart.control(cp = 0.2))
+    lab <- internal(autoplot(fr))
+    expect_true(all(grepl(rule, lab)))
+    expect_true(any(grepl('Petal.Length', lab)))
+
+    fp <- partykit::ctree(Species ~ ., data = iris)
+    expect_true(all(grepl(rule, internal(autoplot(fp)))))
+
+    set.seed(1)
+    df <- data.frame(y = factor(rep(c('a', 'b'), each = 20)),
+                     x = factor(rep(c('p', 'q', 'r', 's'), each = 10)))
+    ff <- rpart::rpart(y ~ x, data = df,
+                       control = rpart::rpart.control(cp = 0.001, minsplit = 2))
+    lab <- internal(autoplot(ff))
+    expect_true(all(grepl(rule, lab)))
+    expect_true(any(grepl('p,q', lab, fixed = TRUE)))
+    expect_false(any(grepl('=ab', lab, fixed = TRUE)))
+
+    set.seed(42)
+    dp <- data.frame(y = factor(sample(c('a', 'b', 'c'), 120, TRUE)),
+                     grp = factor(sample(c('low', 'mid', 'high'), 120, TRUE)))
+    fm <- partykit::ctree(
+        y ~ grp, data = dp,
+        control = partykit::ctree_control(mincriterion = 0.001,
+                                          minsplit = 2, minbucket = 1)
+    )
+    lab <- internal(autoplot(fm))
+    expect_true(all(grepl(rule, lab)))
+    expect_true(any(grepl('grp', lab)))
 })

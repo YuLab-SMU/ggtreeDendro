@@ -1,6 +1,6 @@
 Package: ggtreeDendro
 Title: Drawing 'dendrogram' using 'ggtree'
-Version: 1.17.1.002
+Version: 1.17.1.005
 Authors@R: c(
        person("Guangchuang", "Yu",     email = "guangchuangyu@gmail.com", role = c("aut", "cre", "cph"), 
             comment = c(ORCID = "0000-0002-6485-8781")),
@@ -24,6 +24,7 @@ Suggests:
     MASS,
     mdendro,
     prettydoc,
+    partykit,
     pvclust,
     rpart,
     rmarkdown,

@@ -17,9 +17,10 @@
 a ggtree object
 }
 \description{
-Internal-node labels show the splitting variable. Tip labels show the
-predicted response and sample count; the returned plot data also includes
-the original rpart node id, sample count, deviance and prediction.
+Internal-node labels show the split rule. Tip labels show the predicted
+response and sample count by default; the returned plot data also includes
+the original rpart node id, split rule, sample count, deviance and
+prediction.
 }
 \examples{
 if (requireNamespace("rpart", quietly = TRUE)) {

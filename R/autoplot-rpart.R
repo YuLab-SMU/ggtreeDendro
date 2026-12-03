@@ -1,3 +1,15 @@
+#' Add default labels for a decision tree plot
+#'
+#' @noRd
+.add_decision_tree_labels <- function(p) {
+    p +
+        ggtree::geom_nodelab(
+            ggplot2::aes(label = .data$label, subset = !.data$isTip),
+            hjust = -0.05
+        ) +
+        ggtree::geom_tiplab()
+}
+
 #' Convert an rpart fit to a phylo tree
 #'
 #' @noRd
@@ -32,25 +44,33 @@
     }
     tip_label <- paste0(as.character(prediction[leaf_rows]),
                         " (n=", frame$n[leaf_rows], ")")
+    split_label <- rep("<leaf>", nrow(frame))
+    lab <- labels(object, collapse = FALSE, minlength = 0L)
+    split_label[split_rows] <- paste0(
+        as.character(frame$var[split_rows]), ": ",
+        lab[split_rows, 1L], " | ", lab[split_rows, 2L]
+    )
     tree <- structure(
         list(
             edge = edge,
             edge.length = rep(1, nrow(edge)),
             tip.label = tip_label,
             Nnode = length(split_rows),
-            node.label = frame$var[split_rows]
+            node.label = split_label[split_rows]
         ),
         class = "phylo"
     )
     list(tree = tree, frame = frame, node_id = node_id,
-         phylo_node = phylo_node, prediction = prediction)
+         phylo_node = phylo_node, prediction = prediction,
+         split_label = split_label)
 }
 
 #' Plot an rpart decision tree with ggtree
 #'
-#' Internal-node labels show the splitting variable. Tip labels show the
-#' predicted response and sample count; the returned plot data also includes
-#' the original rpart node id, sample count, deviance and prediction.
+#' Internal-node labels show the split rule. Tip labels show the predicted
+#' response and sample count by default; the returned plot data also includes
+#' the original rpart node id, split rule, sample count, deviance and
+#' prediction.
 #'
 #' @rdname autoplot.rpart
 #' @param object an object of class `rpart`
@@ -71,8 +91,9 @@ autoplot.rpart <- function(object, layout = "rectangular", ...) {
     i <- match(p$data$node, converted$phylo_node)
     p$data$rpart_node <- converted$node_id[i]
     p$data$split <- converted$frame$var[i]
+    p$data$split_label <- converted$split_label[i]
     p$data$prediction <- converted$prediction[i]
     p$data$n <- converted$frame$n[i]
     p$data$deviance <- converted$frame$dev[i]
-    p
+    .add_decision_tree_labels(p)
 }

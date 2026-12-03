@@ -1,4 +1,7 @@
-# ggtreeDendro 1.17.1.002
+# ggtreeDendro 1.17.1.005
++ unify decision-tree split labels as `var: branch1 | branch2`, expand factor/multiway splits with real level names, and fix rpart labels to describe each internal node's own split rather than its incoming edge (2026-12-03, Thu)
++ make `autoplot.rpart()` and `autoplot.party()` display decision-tree labels by default: split rules on internal nodes and prediction/sample-count labels on tips (2026-12-03, Thu)
++ add `autoplot.party()` for `partykit` trees, including `constparty` and `modelparty`, with split-variable labels and prediction/sample-count tip labels (2026-12-03, Thu)
 + add `autoplot.rpart()` to plot fitted rpart decision trees as ggtree objects, with split-variable labels and prediction/sample-count tip labels (2026-12-02, Wed)
 + unify group parsing in the three subtree layers with an internal normalizer: k, cutree() results, kmeans objects and named clustering vectors all work, and unnamed vectors now fail with a clear message (2026-12-02, Wed)
 
