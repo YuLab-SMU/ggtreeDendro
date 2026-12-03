@@ -1,3 +1,7 @@
+# ggtreeDendro 1.17.1.002
++ add `autoplot.rpart()` to plot fitted rpart decision trees as ggtree objects, with split-variable labels and prediction/sample-count tip labels (2026-12-02, Wed)
++ unify group parsing in the three subtree layers with an internal normalizer: k, cutree() results, kmeans objects and named clustering vectors all work, and unnamed vectors now fail with a clear message (2026-12-02, Wed)
+
 # ggtreeDendro 1.17.1
 
 + geom layers use `as.phylo(plot)` instead of `as.phylo(plot$data)` and drop the `/2` height compensation, now that treeio translates hclust branch lengths (2026-12-01, Tue)

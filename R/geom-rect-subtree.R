@@ -28,15 +28,16 @@ geom_rect_subtree <- function(group=NULL, color = "red", ...) {
 ##' @importFrom tidytree MRCA
 ##' @export
 ggplot_add.rect_subtree <- function(object, plot, ...) {
+    ## ggtree::geom_hilight() reads clade_align / clade_width_extend through
+    ## getOption() and exposes no explicit arguments for them, so set them for
+    ## the duration of this layer and restore the caller's values afterwards.
     old <- set_subtree_rec()
     on.exit(options(old), add = TRUE)
 
     if (is.null(object$node)) {
+        hc <- .tree_hclust(plot)
         phy <- as.phylo(plot)
-        hc <- as.hclust(phy)
-        group <- hc_cluster(hc, object$group)
-        if (is.null(names(group)))
-            stop("'group' must be a named vector (e.g. cutree() output)", call. = FALSE)
+        group <- .as_groups(hc, object$group)
         object$node <- sapply(split(names(group), group),
             FUN = function(ii) MRCA(phy, ii)
         )

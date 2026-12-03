@@ -45,15 +45,24 @@ test_that('geom_line_cutree ignores a cut with one group per leaf', {
                  length(p$layers))
 })
 
-test_that('geom_rect_subtree and scale_color_subtree work', {
-    expect_s3_class(autoplot(hc) + geom_rect_subtree(4), 'ggtree')
-    expect_s3_class(autoplot(hc) + scale_color_subtree(3), 'ggtree')
+test_that('all three layers accept the same group inputs', {
+    grp <- cutree(hc, 4)
+    named_factor <- setNames(factor(rep(1:4, length.out = length(hc$labels))),
+                            hc$labels)
+    km <- kmeans(scale(USArrests), 4)
+    for (g in list(4, grp, named_factor, km)) {
+        expect_s3_class(autoplot(hc) + geom_line_cutree(g), 'ggtree')
+        expect_s3_class(autoplot(hc) + geom_rect_subtree(g), 'ggtree')
+        expect_s3_class(autoplot(hc) + scale_color_subtree(g), 'ggtree')
+    }
 })
 
-test_that('group must be a named vector', {
+test_that('group must be a named vector in every layer', {
+    bad <- factor(rep(1:2, 25))
+    expect_error(autoplot(hc) + geom_line_cutree(bad), 'named vector')
+    expect_error(autoplot(hc) + geom_rect_subtree(bad), 'named vector')
+    expect_error(autoplot(hc) + scale_color_subtree(bad), 'named vector')
     expect_error(autoplot(hc) + geom_rect_subtree(), 'named vector')
-    expect_error(autoplot(hc) + scale_color_subtree(factor(rep(1:2, 25))),
-                 'named vector')
 })
 
 test_that('geom_rect_subtree restores global options', {
@@ -62,4 +71,30 @@ test_that('geom_rect_subtree restores global options', {
     invisible(autoplot(hc) + geom_rect_subtree(4))
     expect_equal(getOption('clade_align'), 'USER_SET')
     expect_equal(getOption('clade_width_extend'), 999)
+})
+
+test_that('autoplot supports rpart classification trees', {
+    skip_if_not_installed('rpart')
+    fit <- rpart::rpart(Species ~ ., data = iris,
+                        control = rpart::rpart.control(cp = 0.2))
+    p <- autoplot(fit)
+    expect_s3_class(p, 'ggtree')
+    expect_true(all(c('rpart_node', 'split', 'prediction', 'n', 'deviance') %in%
+                    names(p$data)))
+    expect_true(any(p$data$split != '<leaf>'))
+    expect_true(all(grepl('n=', p$data$label[p$data$isTip])))
+    expect_silent(ggplot2::ggplot_build(p + ggtree::geom_tiplab()))
+})
+
+test_that('autoplot supports an rpart regression tree', {
+    skip_if_not_installed('rpart')
+    fit <- rpart::rpart(mpg ~ wt + hp, data = mtcars,
+                        control = rpart::rpart.control(cp = 0.1))
+    p <- autoplot(fit)
+    expect_s3_class(p, 'ggtree')
+    expect_true(is.numeric(p$data$prediction))
+
+    stump <- rpart::rpart(mpg ~ wt, data = mtcars,
+                          control = rpart::rpart.control(cp = 1))
+    expect_error(autoplot(stump), 'no splits')
 })

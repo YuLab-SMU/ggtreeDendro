@@ -22,11 +22,31 @@ geom_line_cutree <- function(group, linetype = "dashed", offset = 0, ...) {
 }
 
 
-hc_cluster <- function(hc, group) {
+## Internal helpers shared by the three subtree layers ---------------------
+
+.tree_hclust <- function(p) {
+    as.hclust(as.phylo(p))
+}
+
+## Turn k, a cutree() result, a kmeans object or a named clustering vector
+## into one named integer vector. Names are required because the rect and
+## colour layers match them against tip labels.
+.as_groups <- function(hc, group) {
+    if (inherits(group, 'kmeans')) {
+        group <- group$cluster
+    }
     if (is.numeric(group) && length(group) == 1) {
         group <- cutree(hc, group)
-    } 
-    return(group)
+    }
+    if (is.null(names(group))) {
+        stop("'group' must be a named vector (e.g. cutree() output)", call. = FALSE)
+    }
+    nms <- names(group)
+    if (is.factor(group) || !is.integer(group)) {
+        group <- as.integer(factor(group))
+    }
+    names(group) <- nms
+    group
 }
 
 ##' @importFrom ggplot2 ggplot_add
@@ -36,9 +56,9 @@ hc_cluster <- function(hc, group) {
 ##' @importFrom tidytree as.phylo
 ##' @export
 ggplot_add.line_cutree <- function(object, plot, ...) {
-    hc <- as.hclust(as.phylo(plot))
+    hc <- .tree_hclust(plot)
 
-    group <- hc_cluster(hc, object$group)
+    group <- .as_groups(hc, object$group)
 
     offset <- object$offset
 

@@ -4,5 +4,7 @@
 ^CONDUCT\.md$
 ^\.Rproj\.user$
 ^\.Rproj$
+^\.serena$
 ^R/wgcna\.R$
 ^Examples\.R$
+.serena/
