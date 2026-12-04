@@ -164,3 +164,16 @@ test_that('decision-tree split labels are unified and factor-aware', {
     expect_true(all(grepl(rule, lab)))
     expect_true(any(grepl('grp', lab)))
 })
+
+test_that('long internal decision-tree labels use a slightly smaller size', {
+    p <- autoplot(rpart::rpart(Species ~ ., data = iris,
+                               control = rpart::rpart.control(cp = 0.2)))
+    p$data$label[!p$data$isTip] <- c(
+        'short: < 1 | >= 1',
+        'very.long.variable.name: low, medium | high'
+    )
+    p2 <- ggtreeDendro:::.add_decision_tree_labels(p)
+    expect_true('label_size' %in% names(p2$data))
+    expect_equal(p2$data$label_size[p2$data$label == 'short: < 1 | >= 1'][1], 3)
+    expect_equal(p2$data$label_size[p2$data$label == 'very.long.variable.name: low, medium | high'][1], 2.6)
+})

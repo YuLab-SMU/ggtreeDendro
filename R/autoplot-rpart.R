@@ -1,15 +1,35 @@
+#' Format decision-tree split labels for display
+#'
+#' @noRd
+.format_decision_tree_rule <- function(x) {
+    x <- gsub('<=\\s*', '__LE__', x)
+    x <- gsub('>=\\s*', '__GE__', x)
+    x <- gsub('<\\s*', '< ', x)
+    x <- gsub('>\\s*', '> ', x)
+    x <- gsub('__LE__', '<= ', x, fixed = TRUE)
+    x <- gsub('__GE__', '>= ', x, fixed = TRUE)
+    x <- gsub('\\s+', ' ', x)
+    trimws(x)
+}
+
 #' Add default labels for a decision tree plot
 #'
 #' @importFrom ggtree xlim_tree
 #' @noRd
 .add_decision_tree_labels <- function(p) {
+    p$data$label_size <- ifelse(
+        !p$data$isTip & nchar(as.character(p$data$label)) > 20,
+        2.6,
+        3
+    )
     p +
         ggtree::geom_nodelab(
-            ggplot2::aes(label = .data$label, subset = !.data$isTip),
+            ggplot2::aes(label = .data$label, subset = !.data$isTip,
+                         size = .data$label_size),
             hjust = 0,
             nudge_x = 0.02,
             nudge_y = 0.2,
-            size = 3
+            show.legend = FALSE
         ) +
         ggtree::geom_tiplab(align = TRUE, linetype = NA, offset = 0.08) +
         ggtree::xlim_tree(0.5) +
@@ -53,10 +73,10 @@
                         " (n=", frame$n[leaf_rows], ")")
     split_label <- rep("<leaf>", nrow(frame))
     lab <- labels(object, collapse = FALSE, minlength = 0L)
-    split_label[split_rows] <- paste0(
+    split_label[split_rows] <- .format_decision_tree_rule(paste0(
         as.character(frame$var[split_rows]), ": ",
         lab[split_rows, 1L], " | ", lab[split_rows, 2L]
-    )
+    ))
     tree <- structure(
         list(
             edge = edge,

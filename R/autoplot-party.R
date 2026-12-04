@@ -73,7 +73,7 @@
             } else {
                 label <- paste0(sp$name, ": ", paste(lvl, collapse = ' | '))
             }
-            split_map[[as.character(raw$id)]] <<- label
+            split_map[[as.character(raw$id)]] <<- .format_decision_tree_rule(label)
         }
         if (!is.null(raw$kids) && length(raw$kids)) {
             invisible(lapply(raw$kids, collect_split_labels))

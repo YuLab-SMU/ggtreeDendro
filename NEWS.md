@@ -1,3 +1,6 @@
+# ggtreeDendro 1.17.1.007
++ polish decision-tree rule labels by normalizing comparison spacing across `rpart` and `partykit` so the default display uses a more consistent `var: branch1 | branch2` format, and shrink long internal labels slightly to reduce crowding (2026-12-03, Thu)
+
 # ggtreeDendro 1.17.1.006
 + improve the default decision-tree layout: internal split rules get better placement, tip labels get extra right margin, and the default tree is no longer clipped at the tips (2026-12-03, Thu)
 
