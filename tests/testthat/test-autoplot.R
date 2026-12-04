@@ -125,6 +125,22 @@ test_that('autoplot supports partykit modelparty trees', {
 
     stump <- partykit::ctree(Species ~ 1, data = iris)
     expect_error(autoplot(stump), 'no splits')
+
+    lfit <- partykit::lmtree(Sepal.Length ~ Petal.Length | Species + Petal.Width,
+                             data = iris)
+    lp <- autoplot(lfit)
+    expect_true(is.character(lp$data$prediction[lp$data$isTip]))
+    expect_true(all(grepl('\\.\\.', lp$data$prediction[lp$data$isTip])))
+})
+
+test_that('autoplot.party uses leaf prediction ranges for modelparty', {
+    skip_if_not_installed('partykit')
+    fit <- partykit::lmtree(Sepal.Length ~ Petal.Length | Species + Petal.Width,
+                            data = iris)
+    p <- autoplot(fit)
+    tips <- p$data[p$data$isTip, ]
+    expect_true(all(grepl('\\.\\.\\d', tips$label)))
+    expect_false(any(grepl('^4\\.9455', tips$label)))
 })
 
 test_that('decision-tree split labels are unified and factor-aware', {
@@ -165,7 +181,7 @@ test_that('decision-tree split labels are unified and factor-aware', {
     expect_true(any(grepl('grp', lab)))
 })
 
-test_that('long internal decision-tree labels use a slightly smaller size', {
+test_that('long internal decision-tree labels use fixed smaller text size', {
     p <- autoplot(rpart::rpart(Species ~ ., data = iris,
                                control = rpart::rpart.control(cp = 0.2)))
     p$data$label[!p$data$isTip] <- c(
@@ -173,7 +189,10 @@ test_that('long internal decision-tree labels use a slightly smaller size', {
         'very.long.variable.name: low, medium | high'
     )
     p2 <- ggtreeDendro:::.add_decision_tree_labels(p)
-    expect_true('label_size' %in% names(p2$data))
-    expect_equal(p2$data$label_size[p2$data$label == 'short: < 1 | >= 1'][1], 3)
-    expect_equal(p2$data$label_size[p2$data$label == 'very.long.variable.name: low, medium | high'][1], 2.6)
+    bd <- ggplot2::ggplot_build(p2)$data
+    text_layers <- bd[vapply(bd, function(x) 'label' %in% names(x), logical(1))]
+    txt <- do.call(rbind, text_layers)
+    s_short <- txt$size[txt$label == 'short: < 1 | >= 1'][1]
+    s_long <- txt$size[txt$label == 'very.long.variable.name: low, medium | high'][1]
+    expect_gt(s_short, s_long)
 })

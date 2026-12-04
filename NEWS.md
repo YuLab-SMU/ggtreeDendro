@@ -1,3 +1,6 @@
+# ggtreeDendro 1.17.1.008
++ fix `autoplot.party()` tip labels for `modelparty` objects by reporting per-leaf prediction ranges (not a single first fitted value), and make long/short internal rule-label sizes use fixed values so they are not rescaled by ggplot2 continuous size mapping (2026-12-04, Fri)
+
 # ggtreeDendro 1.17.1.007
 + polish decision-tree rule labels by normalizing comparison spacing across `rpart` and `partykit` so the default display uses a more consistent `var: branch1 | branch2` format, and shrink long internal labels slightly to reduce crowding (2026-12-03, Thu)
 

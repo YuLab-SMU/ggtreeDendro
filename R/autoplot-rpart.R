@@ -17,19 +17,22 @@
 #' @importFrom ggtree xlim_tree
 #' @noRd
 .add_decision_tree_labels <- function(p) {
-    p$data$label_size <- ifelse(
-        !p$data$isTip & nchar(as.character(p$data$label)) > 20,
-        2.6,
-        3
-    )
     p +
         ggtree::geom_nodelab(
-            ggplot2::aes(label = .data$label, subset = !.data$isTip,
-                         size = .data$label_size),
+            ggplot2::aes(label = .data$label,
+                         subset = !.data$isTip & nchar(.data$label) <= 20),
             hjust = 0,
             nudge_x = 0.02,
             nudge_y = 0.2,
-            show.legend = FALSE
+            size = 3
+        ) +
+        ggtree::geom_nodelab(
+            ggplot2::aes(label = .data$label,
+                         subset = !.data$isTip & nchar(.data$label) > 20),
+            hjust = 0,
+            nudge_x = 0.02,
+            nudge_y = 0.2,
+            size = 2.6
         ) +
         ggtree::geom_tiplab(align = TRUE, linetype = NA, offset = 0.08) +
         ggtree::xlim_tree(0.5) +

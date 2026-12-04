@@ -88,6 +88,7 @@
         response <- apply(response, 1L, function(x) paste(names(x), x, sep = "=", collapse = ", "))
     }
 
+    is_modelparty <- inherits(object, 'modelparty')
     prediction <- .party_prediction_vector(response, nrow(rows))
     n <- integer(nrow(rows))
     leaf_idx <- match(state$leaf_order, rows$id)
@@ -96,7 +97,12 @@
         hit <- which(node_assign == id)
         n[leaf_idx[i]] <- length(hit)
         if (length(hit)) {
-            prediction[leaf_idx[i]] <- response[hit[1L]]
+            vals <- response[hit]
+            if (is_modelparty && length(unique(vals)) > 1L) {
+                prediction[leaf_idx[i]] <- sprintf('%.3f..%.3f', min(vals), max(vals))
+            } else {
+                prediction[leaf_idx[i]] <- vals[1L]
+            }
         }
     }
     for (i in seq_len(nrow(rows))) {
