@@ -1,10 +1,14 @@
-# ggtreeDendro 1.17.1.008
+# ggtreeDendro 1.17.1.009
++ label `rpart` classification tips with the class name instead of the numeric class code (2026-12-07, Mon)
++ size the right margin of a decision tree from its longest tip label, so long labels are no longer cut off, and keep that margin when `labels = FALSE` (2026-12-07, Mon)
++ add a decision-tree section to the vignette comparing the native `rpart` plot with `autoplot()` and showing ggtree layers on the same tree (2026-12-07, Mon)
++ keep radial layouts radial: the rectangular-only label extras (extra right margin, clipping off, nudges) are no longer applied to `layout = "circular"`, `"fan"` and other polar layouts (2026-12-07, Mon)
++ hide the tip prediction for `Surv` responses, which have no single response value to print (2026-12-07, Mon)
++ use the exported `partykit::character_split()` with a fallback instead of `partykit:::` internals (2026-12-07, Mon)
++ add `labels = FALSE` to `autoplot.rpart()` and `autoplot.party()`, and drop the duplicated tip-label layer from the examples (2026-12-07, Mon)
++ document that the `prediction` column is numeric, a factor, or a `min..max` string depending on the model class (2026-12-07, Mon)
 + fix `autoplot.party()` tip labels for `modelparty` objects by reporting per-leaf prediction ranges (not a single first fitted value), and make long/short internal rule-label sizes use fixed values so they are not rescaled by ggplot2 continuous size mapping (2026-12-04, Fri)
-
-# ggtreeDendro 1.17.1.007
 + polish decision-tree rule labels by normalizing comparison spacing across `rpart` and `partykit` so the default display uses a more consistent `var: branch1 | branch2` format, and shrink long internal labels slightly to reduce crowding (2026-12-03, Thu)
-
-# ggtreeDendro 1.17.1.006
 + improve the default decision-tree layout: internal split rules get better placement, tip labels get extra right margin, and the default tree is no longer clipped at the tips (2026-12-03, Thu)
 
 # ggtreeDendro 1.17.1.005

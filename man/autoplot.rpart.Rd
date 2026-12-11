@@ -4,12 +4,15 @@
 \alias{autoplot.rpart}
 \title{Plot an rpart decision tree with ggtree}
 \usage{
-\method{autoplot}{rpart}(object, layout = "rectangular", ...)
+\method{autoplot}{rpart}(object, layout = "rectangular", labels = TRUE, ...)
 }
 \arguments{
 \item{object}{an object of class \code{rpart}}
 
 \item{layout}{layout passed to \code{\link[ggtree:ggtree]{ggtree::ggtree()}}}
+
+\item{labels}{logical whether to add the default split-rule and tip-label
+layers, default is TRUE. Set to FALSE to get a bare tree.}
 
 \item{...}{additional arguments passed to \code{\link[ggtree:ggtree]{ggtree::ggtree()}}}
 }
@@ -26,6 +29,6 @@ prediction.
 if (requireNamespace("rpart", quietly = TRUE)) {
   fit <- rpart::rpart(Species ~ ., data = iris,
                       control = rpart::rpart.control(cp = 0.2))
-  autoplot(fit) + ggtree::geom_tiplab()
+  autoplot(fit)
 }
 }

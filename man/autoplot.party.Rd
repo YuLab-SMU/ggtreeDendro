@@ -4,12 +4,15 @@
 \alias{autoplot.party}
 \title{Plot a partykit decision tree with ggtree}
 \usage{
-\method{autoplot}{party}(object, layout = "rectangular", ...)
+\method{autoplot}{party}(object, layout = "rectangular", labels = TRUE, ...)
 }
 \arguments{
 \item{object}{an object of class \code{party}}
 
 \item{layout}{layout passed to \code{\link[ggtree:ggtree]{ggtree::ggtree()}}}
+
+\item{labels}{logical whether to add the default split-rule and tip-label
+layers, default is TRUE. Set to FALSE to get a bare tree.}
 
 \item{...}{additional arguments passed to \code{\link[ggtree:ggtree]{ggtree::ggtree()}}}
 }
@@ -17,13 +20,17 @@
 a ggtree object
 }
 \description{
-Internal-node labels show the split rule. Tip labels show the predicted
-response and sample count by default. This method supports \code{partykit::party}
-objects, including \code{constparty} and \code{modelparty} subclasses.
+Internal-node labels show the split rule and tip labels show the sample
+count. The tip prediction depends on the tree: a single value is printed when
+the leaf has a constant fit, a \code{min..max} range for \code{modelparty} leaves whose
+fitted values vary, and no value at all for \code{Surv} responses. The returned
+plot data carries \code{prediction} as numeric, factor or character accordingly.
+This method supports \code{partykit::party} objects, including \code{constparty} and
+\code{modelparty} subclasses.
 }
 \examples{
 if (requireNamespace("partykit", quietly = TRUE)) {
   fit <- partykit::ctree(Species ~ ., data = iris)
-  autoplot(fit) + ggtree::geom_tiplab()
+  autoplot(fit)
 }
 }

@@ -46,7 +46,8 @@ importFrom(ggtree,
 )
 importFrom(stats,
   as.hclust,
-  cutree
+  cutree,
+  setNames
 )
 importFrom(tidytree,
   MRCA,

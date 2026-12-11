@@ -40,8 +40,26 @@
     }
 }
 
+#' Does the party data carry a survival response?
+#'
+#' @noRd
+.has_surv_response <- function(data) {
+    any(vapply(data, function(x) inherits(x, 'Surv'), logical(1)))
+}
+
+#' Format a decision-tree tip label from prediction and sample count
+#'
+#' @noRd
+.party_tip_label <- function(prediction, n) {
+    pred_chr <- as.character(prediction)
+    ifelse(is.na(pred_chr),
+           paste0('n=', n),
+           paste0(pred_chr, ' (n=', n, ')'))
+}
+
 #' Convert a partykit tree to a phylo tree
 #'
+#' @importFrom stats setNames
 #' @noRd
 .party_phylo <- function(object) {
     state <- new.env(parent = emptyenv())
@@ -66,12 +84,14 @@
     collect_split_labels <- function(node) {
         raw <- unclass(node)
         if (!is.null(raw$split)) {
-            sp <- partykit:::character_split(raw$split, data = data)
-            lvl <- sp$levels
-            if (is.null(lvl) || !length(lvl)) {
+            sp <- tryCatch(partykit::character_split(raw$split, data = data),
+                           error = function(e) NULL)
+            if (is.null(sp)) {
+                label <- var_names[raw$split$varid]
+            } else if (is.null(sp$levels) || !length(sp$levels)) {
                 label <- sp$name
             } else {
-                label <- paste0(sp$name, ": ", paste(lvl, collapse = ' | '))
+                label <- paste0(sp$name, ": ", paste(sp$levels, collapse = ' | '))
             }
             split_map[[as.character(raw$id)]] <<- .format_decision_tree_rule(label)
         }
@@ -89,6 +109,8 @@
     }
 
     is_modelparty <- inherits(object, 'modelparty')
+    # A Surv response has no single value to print, so its tips show only `n`.
+    is_surv <- .has_surv_response(data)
     prediction <- .party_prediction_vector(response, nrow(rows))
     n <- integer(nrow(rows))
     leaf_idx <- match(state$leaf_order, rows$id)
@@ -96,7 +118,7 @@
         id <- state$leaf_order[i]
         hit <- which(node_assign == id)
         n[leaf_idx[i]] <- length(hit)
-        if (length(hit)) {
+        if (length(hit) && !is_surv) {
             vals <- response[hit]
             if (is_modelparty && length(unique(vals)) > 1L) {
                 prediction[leaf_idx[i]] <- sprintf('%.3f..%.3f', min(vals), max(vals))
@@ -118,7 +140,7 @@
     edge <- cbind(phylo_node[as.character(rows$parent[edge_rows])],
                   phylo_node[as.character(rows$id[edge_rows])])
 
-    tip_label <- paste0(as.character(prediction[leaf_idx]), " (n=", n[leaf_idx], ")")
+    tip_label <- .party_tip_label(prediction[leaf_idx], n[leaf_idx])
     tree <- structure(
         list(
             edge = edge,
@@ -143,13 +165,19 @@
 
 #' Plot a partykit decision tree with ggtree
 #'
-#' Internal-node labels show the split rule. Tip labels show the predicted
-#' response and sample count by default. This method supports `partykit::party`
-#' objects, including `constparty` and `modelparty` subclasses.
+#' Internal-node labels show the split rule and tip labels show the sample
+#' count. The tip prediction depends on the tree: a single value is printed when
+#' the leaf has a constant fit, a `min..max` range for `modelparty` leaves whose
+#' fitted values vary, and no value at all for `Surv` responses. The returned
+#' plot data carries `prediction` as numeric, factor or character accordingly.
+#' This method supports `partykit::party` objects, including `constparty` and
+#' `modelparty` subclasses.
 #'
 #' @rdname autoplot.party
 #' @param object an object of class `party`
 #' @param layout layout passed to [ggtree::ggtree()]
+#' @param labels logical whether to add the default split-rule and tip-label
+#' layers, default is TRUE. Set to FALSE to get a bare tree.
 #' @param ... additional arguments passed to [ggtree::ggtree()]
 #' @return a ggtree object
 #' @method autoplot party
@@ -157,9 +185,9 @@
 #' @examples
 #' if (requireNamespace("partykit", quietly = TRUE)) {
 #'   fit <- partykit::ctree(Species ~ ., data = iris)
-#'   autoplot(fit) + ggtree::geom_tiplab()
+#'   autoplot(fit)
 #' }
-autoplot.party <- function(object, layout = "rectangular", ...) {
+autoplot.party <- function(object, layout = "rectangular", labels = TRUE, ...) {
     converted <- .party_phylo(object)
     p <- ggtree::ggtree(converted$tree, layout = layout, ...)
     i <- match(p$data$node, converted$phylo_node)
@@ -168,5 +196,8 @@ autoplot.party <- function(object, layout = "rectangular", ...) {
     p$data$split_label <- converted$split_label[i]
     p$data$prediction <- converted$prediction[i]
     p$data$n <- converted$n[i]
-    .add_decision_tree_labels(p)
+    if (!labels) {
+        return(.add_decision_tree_layout(p, layout))
+    }
+    .add_decision_tree_labels(p, layout)
 }

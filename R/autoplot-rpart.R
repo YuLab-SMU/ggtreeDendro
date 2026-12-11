@@ -12,32 +12,62 @@
     trimws(x)
 }
 
-#' Add default labels for a decision tree plot
+#' Give a decision tree the right margin for tip labels
 #'
 #' @importFrom ggtree xlim_tree
 #' @noRd
-.add_decision_tree_labels <- function(p) {
+.add_decision_tree_layout <- function(p, layout = "rectangular") {
+    # Radial layouts keep their own coordinate system; only rectangular trees
+    # need the extra right margin that stops tip labels being clipped.
+    rectangular <- is.character(layout) &&
+        layout %in% c("rectangular", "dendrogram", "slanted", "roundrect")
+    if (!rectangular) {
+        return(p)
+    }
+    tip_chr <- as.character(p$data$label[p$data$isTip])
+    n_chr <- suppressWarnings(max(nchar(tip_chr), na.rm = TRUE))
+    if (!is.finite(n_chr)) {
+        n_chr <- 0
+    }
+    p +
+        ggtree::xlim_tree(0.5) +
+        ggplot2::coord_cartesian(clip = "off") +
+        ggplot2::theme(
+            plot.margin = ggplot2::margin(6, 6 + 5.5 * n_chr, 6, 6, unit = "pt")
+        )
+}
+
+#' Add default labels for a decision tree plot
+#'
+#' @noRd
+.add_decision_tree_labels <- function(p, layout = "rectangular") {
+    rectangular <- is.character(layout) &&
+        layout %in% c("rectangular", "dendrogram", "slanted", "roundrect")
+    nudge_x <- if (rectangular) 0.02 else 0
+    nudge_y <- if (rectangular) 0.2 else 0
+
+    p <- .add_decision_tree_layout(p, layout)
+
     p +
         ggtree::geom_nodelab(
             ggplot2::aes(label = .data$label,
                          subset = !.data$isTip & nchar(.data$label) <= 20),
             hjust = 0,
-            nudge_x = 0.02,
-            nudge_y = 0.2,
+            nudge_x = nudge_x,
+            nudge_y = nudge_y,
             size = 3
         ) +
         ggtree::geom_nodelab(
             ggplot2::aes(label = .data$label,
                          subset = !.data$isTip & nchar(.data$label) > 20),
             hjust = 0,
-            nudge_x = 0.02,
-            nudge_y = 0.2,
+            nudge_x = nudge_x,
+            nudge_y = nudge_y,
             size = 2.6
         ) +
-        ggtree::geom_tiplab(align = TRUE, linetype = NA, offset = 0.08) +
-        ggtree::xlim_tree(0.5) +
-        ggplot2::coord_cartesian(clip = "off") +
-        ggplot2::theme(plot.margin = ggplot2::margin(6, 80, 6, 6, unit = "pt"))
+        ggtree::geom_tiplab(align = rectangular,
+                            linetype = NA,
+                            offset = if (rectangular) 0.08 else 0)
 }
 
 #' Convert an rpart fit to a phylo tree
@@ -69,8 +99,9 @@
     edge <- cbind(phylo_node[parent_rows], phylo_node[-1L])
 
     prediction <- frame$yval
-    if (!is.null(object$ylevels)) {
-        prediction <- object$ylevels[as.integer(frame$yval)]
+    ylevels <- attr(object, 'ylevels')
+    if (!is.null(ylevels)) {
+        prediction <- ylevels[as.integer(frame$yval)]
     }
     tip_label <- paste0(as.character(prediction[leaf_rows]),
                         " (n=", frame$n[leaf_rows], ")")
@@ -105,6 +136,8 @@
 #' @rdname autoplot.rpart
 #' @param object an object of class `rpart`
 #' @param layout layout passed to [ggtree::ggtree()]
+#' @param labels logical whether to add the default split-rule and tip-label
+#' layers, default is TRUE. Set to FALSE to get a bare tree.
 #' @param ... additional arguments passed to [ggtree::ggtree()]
 #' @return a ggtree object
 #' @method autoplot rpart
@@ -113,9 +146,9 @@
 #' if (requireNamespace("rpart", quietly = TRUE)) {
 #'   fit <- rpart::rpart(Species ~ ., data = iris,
 #'                       control = rpart::rpart.control(cp = 0.2))
-#'   autoplot(fit) + ggtree::geom_tiplab()
+#'   autoplot(fit)
 #' }
-autoplot.rpart <- function(object, layout = "rectangular", ...) {
+autoplot.rpart <- function(object, layout = "rectangular", labels = TRUE, ...) {
     converted <- .rpart_phylo(object)
     p <- ggtree::ggtree(converted$tree, layout = layout, ...)
     i <- match(p$data$node, converted$phylo_node)
@@ -125,5 +158,8 @@ autoplot.rpart <- function(object, layout = "rectangular", ...) {
     p$data$prediction <- converted$prediction[i]
     p$data$n <- converted$frame$n[i]
     p$data$deviance <- converted$frame$dev[i]
-    .add_decision_tree_labels(p)
+    if (!labels) {
+        return(.add_decision_tree_layout(p, layout))
+    }
+    .add_decision_tree_labels(p, layout)
 }

@@ -84,6 +84,9 @@ test_that('autoplot supports rpart classification trees', {
     expect_true(any(p$data$split != '<leaf>'))
     expect_true(any(grepl('<|>=|>', p$data$label[!p$data$isTip])))
     expect_true(all(grepl('n=', p$data$label[p$data$isTip])))
+    # classification tips carry the class name, not the numeric code
+    expect_true(all(p$data$label[p$data$isTip] %in%
+                    paste0(levels(iris$Species), ' (n=', p$data$n[p$data$isTip], ')')))
     lab_layers <- vapply(p$layers, function(x) class(x$geom)[1], character(1))
     expect_gte(sum(grepl('GGtree', lab_layers)), 2)
     expect_silent(ggplot2::ggplot_build(p))
@@ -195,4 +198,50 @@ test_that('long internal decision-tree labels use fixed smaller text size', {
     s_short <- txt$size[txt$label == 'short: < 1 | >= 1'][1]
     s_long <- txt$size[txt$label == 'very.long.variable.name: low, medium | high'][1]
     expect_gt(s_short, s_long)
+})
+
+test_that('decision trees keep the coordinate system of a radial layout', {
+    skip_if_not_installed('partykit')
+    fit <- partykit::ctree(Species ~ ., data = iris)
+
+    expect_s3_class(autoplot(fit)$coordinates, 'CoordCartesian')
+    expect_s3_class(autoplot(fit, layout = 'circular')$coordinates, 'CoordPolar')
+    expect_s3_class(autoplot(fit, layout = 'fan')$coordinates, 'CoordPolar')
+
+    circ <- autoplot(fit, layout = 'circular')
+    expect_silent(ggplot2::ggplot_build(circ))
+})
+
+test_that('autoplot decision trees can skip the default labels', {
+    skip_if_not_installed('rpart')
+    fit <- rpart::rpart(Species ~ ., data = iris,
+                        control = rpart::rpart.control(cp = 0.2))
+    bare <- autoplot(fit, labels = FALSE)
+    expect_s3_class(bare, 'ggtree')
+
+    labelled <- autoplot(fit)
+    expect_lt(length(bare$layers), length(labelled$layers))
+    expect_false(any(vapply(labelled$layers,
+                            function(x) grepl('TextGGtree', class(x$geom)[1]),
+                            logical(1))[
+        seq_along(bare$layers)]))
+})
+
+test_that('rpart sample counts match the fitted frame', {
+    skip_if_not_installed('rpart')
+    fit <- rpart::rpart(mpg ~ wt + hp + disp, data = mtcars,
+                        control = rpart::rpart.control(cp = 0.001, minsplit = 2))
+    p <- autoplot(fit)
+    node_id <- as.integer(rownames(fit$frame))
+    expect_equal(p$data$n[match(node_id, p$data$rpart_node)], fit$frame$n)
+})
+
+test_that('survival responses are detected and labelled without a prediction', {
+    skip_if_not_installed('survival')
+    surv <- survival::Surv(c(1, 2, 3), c(0, 1, 1))
+    expect_true(ggtreeDendro:::.has_surv_response(list(time = 1:3, status = surv)))
+    expect_false(ggtreeDendro:::.has_surv_response(list(x = 1:3)))
+
+    lab <- ggtreeDendro:::.party_tip_label(c(NA, 4.95, '1.0..2.0'), c(3, 4, 5))
+    expect_equal(lab, c('n=3', '4.95 (n=4)', '1.0..2.0 (n=5)'))
 })

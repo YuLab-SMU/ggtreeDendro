@@ -101,6 +101,65 @@ autoplot(result, label_edge=TRUE, pvrect = TRUE) + geom_tiplab()
 The `pvclust` object contains two types of p-values: AU (Approximately Unbiased) p-value and BP (Boostrap Probability) value. These values will be automatically labelled on the tree.
 
 
+# Decision trees
+
+Classification and regression trees fitted by `r CRANpkg("rpart")` and
+`r Biocpkg("partykit")` are supported as well.
+
+## The original plot and `autoplot()`
+
+Taken on its own, `rpart` can only draw a tree with base graphics:
+
+```{r fig.height=5, fig.width=7}
+library(rpart)
+fit <- rpart(Species ~ ., data = iris, control = rpart.control(cp = 0.2))
+
+plot(fit, uniform = TRUE, margin = 0.12)
+text(fit, use.n = TRUE, cex = 0.9)
+```
+
+The same tree through `autoplot()`:
+
+```{r fig.height=5, fig.width=7}
+autoplot(fit)
+```
+
+Internal nodes are labelled with the split rule, and tips with the predicted
+class and the number of samples. `partykit` trees work the same way:
+
+```{r fig.height=5, fig.width=7}
+library(partykit)
+autoplot(as.party(fit))
+```
+
+## More than a plot
+
+The difference is not the default look. `autoplot()` returns a `ggtree` object,
+so the whole `r Biocpkg("ggtree")` grammar applies to a decision tree. Layers
+such as `geom_hilight()`, `geom_cladelab()`, `geom_tippoint()` and
+`facet_plot()` work unchanged, associated data can be joined with `%<+%`, and
+the plot can be aligned with other figures through `r CRANpkg("aplot")`:
+
+```{r fig.height=5.5, fig.width=7}
+p <- autoplot(fit)
+
+# pick the inner node that splits versicolor from virginica
+clade <- p$data$node[!p$data$isTip][
+    which.max(p$data$rpart_node[!p$data$isTip])
+]
+
+p +
+    geom_hilight(node = clade, fill = "steelblue", alpha = .2) +
+    geom_tippoint(aes(color = prediction), size = 3) +
+    theme(legend.position = "bottom")
+```
+
+Pass `labels = FALSE` to `autoplot()` when you want to draw the labels
+yourself; the plot keeps the extra margin, so long labels are not cut. The same
+holds for `r Biocpkg("ggtreeExtra")`: per-leaf data can be attached to the tips
+with `geom_fruit()`, which is not something a base-graphics tree plot can offer.
+
+
 # Session information
 
 Here is the output of sessionInfo() on the system on which this document was compiled:
